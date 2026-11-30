@@ -1,0 +1,32 @@
+{
+  "name": "cdp-bridge",
+  "version": "0.1.0",
+  "description": "Drive a real Chrome from inside a restricted sandbox by keeping the browser outside it. Fetch JS-rendered pages and screenshots when plain HTTP fetch returns nothing.",
+  "type": "module",
+  "bin": {
+    "cdp-bridge": "./cli.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "status": "node cli.mjs status",
+    "test": "node cli.mjs status"
+  },
+  "keywords": [
+    "cdp",
+    "chrome-devtools-protocol",
+    "headless-chrome",
+    "sandbox",
+    "scraping",
+    "spa",
+    "screenshot",
+    "windows"
+  ],
+  "license": "MIT",
+  "files": [
+    "cli.mjs",
+    "README.md",
+    "LICENSE"
+  ]
+}

@@ -1,0 +1,15 @@
+# runtime
+node_modules/
+*.log
+
+# browser profile and test artefacts
+_testprofile*/
+_tp*/
+_t*/
+_shot.png
+*.png
+
+# os noise
+.DS_Store
+Thumbs.db
+desktop.ini
