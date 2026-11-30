@@ -1,0 +1,16 @@
+# Normalise line endings in the repository, regardless of the machine that
+# clones it. Without this, a Windows clone with core.autocrlf=true turns every
+# LF file into CRLF locally, and the first edit shows the whole file as
+# changed. The *.mjs shebang in particular must stay LF for POSIX systems.
+* text=auto eol=lf
+
+# Windows launcher scripts need CRLF, and cmd.exe mis-parses LF-only files.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary types must never be normalised.
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
