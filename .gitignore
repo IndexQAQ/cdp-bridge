@@ -8,6 +8,8 @@ _tp*/
 _t*/
 _shot.png
 *.png
+# ...except README figures
+!docs/images/*.png
 
 # os noise
 .DS_Store

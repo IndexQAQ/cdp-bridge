@@ -17,6 +17,8 @@ node cli.mjs stop
 
 No dependencies. Node 22+. Windows, macOS, Linux.
 
+![Three commands: start the browser, render a page through it, stop it](docs/images/quickstart.png)
+
 ---
 
 ## The problem
@@ -152,6 +154,14 @@ and completely different documents for an SPA. Concretely, against the same
 URL, plain fetch returns a shell whose visible text is roughly
 `Loading...` while the browser returns the several kilobytes of content that
 JavaScript assembled after boot.
+
+![The same Taobao search URL through plain fetch and through cdp-bridge](docs/images/plain-fetch-vs-browser.png)
+
+That capture is from a live run, not a mock-up. Same URL, same machine, same
+moment: `fetch` returned 40 KB of documents containing zero product titles,
+and the browser returned 48 price-sorted products — including the logged-in
+nickname, which only exists because the browser carried a session the fetch did
+not have.
 
 That difference is the entire reason this tool exists. The sandbox problem is
 just why it is shaped this way.
