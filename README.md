@@ -301,6 +301,38 @@ This is also why the workspace root is a bad place for a browser profile in
 general: it is, by construction, the directory your sandbox is most
 aggressive about.
 
+### Pitfall: an orphaned timer can stall the process for the full timeout
+
+`fetchPage` waits for either the load event or a timeout:
+
+```js
+await Promise.race([loadP, sleep(timeout)]);
+```
+
+`Promise.race` resolves with whichever settles first, but it does **not**
+cancel the loser. The `sleep(timeout)` timer keeps running after the load
+event wins, and Node will not let the process exit while a timer is pending —
+so work that finished in 0.9 s keeps the process alive for the full 30 s
+timeout instead.
+
+This repository's CLI already calls `process.exit()` at the end of every path,
+which hides the symptom completely. A sibling tool without that forced exit
+measured **30.2 s for a page that loaded in 0.9 s**, with `loaded=true` the
+whole time — nothing else about the run looked wrong.
+
+`fetchPage` therefore uses a cancellable sleep and clears the loser:
+
+```js
+const bail = sleepCancellable(timeout);
+await Promise.race([loadP, bail]);
+bail.cancel();
+```
+
+If you copy `fetchPage` into your own script and your script ends by letting
+the event loop drain naturally (rather than calling `process.exit`), keep this
+clearing step. Otherwise you will inherit the stall and it will look like the
+network is slow.
+
 ## License
 
 MIT.

@@ -112,6 +112,30 @@ function findBrowser() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * A cancellable sleep.
+ *
+ * Why this exists: `Promise.race([loadEvent, sleep(ms)])` returns as soon as
+ * the load event fires, but race() does not CANCEL the loser. The timer stays
+ * pending, and Node keeps the event loop alive until every timer has fired --
+ * so a process that finished its work in 0.9s can sit there for the full
+ * timeout before exiting.
+ *
+ * This file happens to call process.exit() at the end of every path, which
+ * masks the symptom. A sibling tool without that forced exit measured 30.2s
+ * for a page that loaded in 0.9s, purely from the orphaned timer. Clearing it
+ * makes correctness independent of how the process happens to terminate, so
+ * a future refactor cannot silently reintroduce the stall.
+ */
+function sleepCancellable(ms) {
+  let timer;
+  const p = new Promise((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  p.cancel = () => clearTimeout(timer);
+  return p;
+}
+
 // ---------------------------------------------------------------------------
 // browser lifecycle
 // ---------------------------------------------------------------------------
@@ -361,7 +385,11 @@ async function fetchPage(url, opts) {
     throw new Error(`navigate failed: ${nav.errorText}`);
   }
 
-  await Promise.race([loadP, sleep(timeout)]);
+  // Whoever wins, cancel the timeout so the process can exit immediately.
+  const bail = sleepCancellable(timeout);
+  await Promise.race([loadP, bail]);
+  bail.cancel();
+
   await sleep(settle);
 
   const expr = opts.html
