@@ -49,9 +49,15 @@ const IS_MAC = process.platform === 'darwin';
 
 const PORT = Number(process.env.CDP_PORT || 9222);
 const BASE = `http://127.0.0.1:${PORT}`;
+
+// Chromium allows only ONE process per user-data-dir. Two instances pointed at
+// the same directory fight over the singleton lock: the second one silently
+// hands off to the first and exits, so a different --remote-debugging-port
+// never appears to come up. Keying the default profile by port keeps separate
+// instances independent, which matters when you run more than one.
 const PROFILE =
   process.env.CHROME_PROFILE ||
-  path.join(os.homedir(), '.cdp-bridge', 'profile');
+  path.join(os.homedir(), '.cdp-bridge', `profile-${PORT}`);
 
 /** Common install locations, checked in order. */
 const WIN_CANDIDATES = [
@@ -251,9 +257,19 @@ async function cmdStop() {
     ws.onerror = () => reject(new Error('cannot connect to browser'));
   });
   ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-  await sleep(1000);
-  console.log('stop requested');
-  return 0;
+
+  // Browser.close is asynchronous: the socket drops first and the process
+  // exits a moment later. Poll until the port is actually free, otherwise the
+  // next `start` races a dying browser for the profile lock.
+  for (let i = 0; i < 30; i++) {
+    await sleep(300);
+    if (!(await versionInfo(400))) {
+      console.log('stopped');
+      return 0;
+    }
+  }
+  console.log('stop requested, but the browser is still responding');
+  return 1;
 }
 
 // ---------------------------------------------------------------------------

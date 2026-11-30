@@ -196,7 +196,7 @@ node cli.mjs stop                  # Browser.close over CDP
 |---|---|
 | `CHROME_PATH` | auto-detected (Chrome, Chromium, Edge, Brave) |
 | `CDP_PORT` | `9222` |
-| `CHROME_PROFILE` | `~/.cdp-bridge/profile` |
+| `CHROME_PROFILE` | `~/.cdp-bridge/profile-<port>` |
 
 ### Exit codes
 
@@ -221,7 +221,7 @@ Read these before exposing this to anything.
   remove that flag, and do not put this behind a port forward.
 - **The profile is a real browser profile.** It persists cookies between runs
   by design, which is convenient and also means it accumulates identity. Treat
-  `~/.cdp-bridge/profile` as sensitive; delete it to reset.
+  `~/.cdp-bridge/profile-<port>` as sensitive; delete it to reset.
 - **`--no-sandbox` is deliberately not used** by default. If you add it, you
   are disabling Chromium's own renderer sandbox, which is a much bigger deal
   than the sandbox this tool works around.
@@ -288,7 +288,7 @@ Low label that is denied, the browser exits during startup, and all you see is
 a timeout. Nothing about the error mentions integrity.
 
 Symptom: `start` times out for `--user-data-dir=D:\workspace\...\_profile`
-but succeeds for the default (`~/.cdp-bridge/profile`).
+but succeeds for the default (`~/.cdp-bridge/profile-<port>`).
 
 Fix: leave `CHROME_PROFILE` unset so the profile lands in your home directory,
 or point it somewhere without a restrictive label:
